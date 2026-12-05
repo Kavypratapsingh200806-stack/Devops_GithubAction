@@ -37,23 +37,26 @@ jobs:
 
       - name: Stop Old Application
         run: |
-          if [ -f /home/ubuntu/express-demo/app.pid ]; then
-            PID=$(cat /home/ubuntu/express-demo/app.pid)
+          APP_DIR="/home/kavy/express-demo"
+
+          if [ -f "$APP_DIR/app.pid" ]; then
+            PID=$(cat "$APP_DIR/app.pid")
             if kill -0 "$PID" 2>/dev/null; then
               kill "$PID"
               sleep 2
             fi
-            rm -f /home/ubuntu/express-demo/app.pid
+            rm -f "$APP_DIR/app.pid"
           fi
 
       - name: Copy New Application
         run: |
-          mkdir -p /home/ubuntu/express-demo
-          cp -r . /home/ubuntu/express-demo/
+          APP_DIR="/home/kavy/express-demo"
+          mkdir -p "$APP_DIR"
+          cp -r . "$APP_DIR/"
 
       - name: Start Application
         run: |
-          cd /home/ubuntu/express-demo
+          cd /home/kavy/express-demo
           RUNNER_TRACKING_ID="" nohup npm start > app.log 2>&1 &
           echo $! > app.pid
 
