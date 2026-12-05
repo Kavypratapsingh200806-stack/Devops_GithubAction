@@ -54,13 +54,13 @@ jobs:
           mkdir -p "$APP_DIR"
           cp -r . "$APP_DIR/"
 
-      - name: Start Application
+        - name: Start Application
         run: |
           cd /home/kavy/express-demo
-          RUNNER_TRACKING_ID="" nohup npm start > app.log 2>&1 &
+          PORT=3000 nohup node server.js > app.log 2>&1 &
           echo $! > app.pid
 
       - name: Verify Deployment
         run: |
           sleep 5
-          curl --fail http://localhost:8080/hello
+          curl --fail --show-error http://localhost:3000/hello
