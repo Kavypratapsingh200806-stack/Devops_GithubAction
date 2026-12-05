@@ -1,0 +1,66 @@
+
+name: Deploy To Ubuntu
+
+on:
+  pull_request:
+    branches:
+      - master
+    types:
+      - closed
+
+jobs:
+  deploy:
+    if: github.event.pull_request.merged == true
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check Node Version
+        run: |
+          node -v
+          npm -v
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Tests
+        run: npm test
+
+      - name: Stop Old Application
+        run: |
+          APP_DIR="/home/kavy/express-demo"
+
+          if [ -f "$APP_DIR/app.pid" ]; then
+            PID=$(cat "$APP_DIR/app.pid")
+            if kill -0 "$PID" 2>/dev/null; then
+              kill "$PID"
+              sleep 2
+            fi
+            rm -f "$APP_DIR/app.pid"
+          fi
+
+      - name: Copy New Application
+        run: |
+          APP_DIR="/home/kavy/express-demo"
+          mkdir -p "$APP_DIR"
+          cp -r . "$APP_DIR/"
+
+      - name: Start Application
+        run: |
+          cd /home/kavy/express-demo
+          RUNNER_TRACKING_ID="" nohup npm start > app.log 2>&1 &
+          echo $! > app.pid
+
+      - name: Verify Deployment
+        run: |
+          sleep 5
+          curl --fail http://localhost:8080/hello
