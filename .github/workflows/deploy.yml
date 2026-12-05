@@ -54,7 +54,7 @@ jobs:
           mkdir -p "$APP_DIR"
           cp -r . "$APP_DIR/"
 
-        - name: Start Application
+      - name: Start Application
         run: |
           cd /home/kavy/express-demo
           PORT=3000 nohup node server.js > app.log 2>&1 &
