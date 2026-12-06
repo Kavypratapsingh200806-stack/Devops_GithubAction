@@ -12,7 +12,7 @@ test("GET /hello should return hello message", async () => {
 
     assert.equal(
         response.text,
-        "Hello from Coder Army! Welcome back. How are You?"
+        "Hello from Coder Army! Welcome back. How are You? good!"
     );
 });
 
